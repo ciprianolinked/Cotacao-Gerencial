@@ -1,90 +1,88 @@
-# Cipriano Tech & Security — Propostas, CRM e Contratos
+# Gerencial · Mapa de Cotação
 
-Aplicação Next.js 16 com PostgreSQL/Drizzle, propostas e contratos em PDF A4, CRM, manutenção mensal e consulta de CNPJ.
+Plataforma de governança condominial da **Gerencial** para elaborar, comparar, apresentar em assembleia e aprovar mapas de cotação com apoio de inteligência artificial gratuita (Google Gemini).
 
-## Erro do GitHub: “menos de 100 arquivos por vez”
+## Principais funcionalidades
 
-Esse é um limite do **upload pelo navegador do GitHub**, não um limite do projeto nem da Vercel. Não arraste a pasta de instalação inteira: `node_modules` contém milhares de dependências que são instaladas novamente com `npm ci`.
+- **Painel de cotações (`/`)**: resumo do portfólio, economia potencial, filtro por status e busca dedicada por campo (protocolo, condomínio, objeto, descrição, categoria, data, fornecedor, melhor valor, economia ou status).
+- **Novo mapa com IA (`/mapas/novo`)**: leitura automática de PDFs e fotos (JPG, PNG, WEBP) com alternância automática entre modelos do Google Gemini (`gemini-4-hydrogen` → `gemini-3.5-flash-lite` → `gemini-3.8-flash` → `gemini-3.1-flash-lite` → `gemini-2.5-flash-lite`) para contornar erros 503/lentidão, além de leitor de texto colado sem IA e criação em branco.
+- **Editor e documento institucional (`/mapas/[id]`)**:
+  - Cabeçalho editável (condomínio, data, A/C, objeto, natureza Serviço/Produtos e categoria);
+  - Até 5 fornecedores com condições comerciais, links de compra e selo *Loja confiável*;
+  - Tabela comparativa por item com classificação de custo (`Mão de obra`, `Material`, `Não discriminado`), destaque automático do menor preço e totais em tempo real;
+  - Parecer técnico e recomendação automáticos (editáveis);
+  - Registro de resultado confirmado da contratação;
+  - Pré-visualização `.doc-sheet`, impressão A4 pelo navegador e geração de PDF real no servidor (`pdf-lib`).
+- **Base de condomínios (`/condominios`)**: cadastro e edição com busca automática de dados pelo **CNPJ** (Receita Federal via BrasilAPI com fallback ReceitaWS).
+- **Indicadores para assembleia (`/indicadores`)**: filtros por condomínio e período, economia confirmada vs. potencial, evolução mensal, composição por tipo de custo, histórico de PDFs baixados, exportação CSV, PDF e impressão.
+- **Configuração de IA (`/configuracoes`)** e **Central de ajuda (`/ajuda`, `/ajuda/ia`)**.
 
-Em **/guia-publicacao#github-upload** há duas formas de baixar o projeto limpo:
+## Estrutura do projeto
 
-- **Upload pelo navegador:** baixe os dois ZIPs de lotes. Cada lote tem menos de 100 arquivos e deve ser enviado em um commit separado para o mesmo repositório. Importe na Vercel somente depois de enviar os dois.
-- **GitHub Desktop ou terminal Git (recomendado):** baixe o ZIP completo, extraia e publique todos os arquivos em um único commit.
-
-Os pacotes excluem dependências instaladas, builds, caches, arquivos `.env` e dados do banco. O manifesto do pacote lista os arquivos e seus hashes SHA-256.
-
-**Extraia cada ZIP antes de publicar. Não envie o ZIP sozinho como se fosse o código do site.** O repositório deve ter `package.json`, `src/` e os demais arquivos na raiz.
-
-### Opção recomendada: GitHub Desktop (sem limite de 100 arquivos do navegador)
-
-1. Instale o GitHub Desktop e entre na sua conta.
-2. Crie um repositório vazio no GitHub, de preferência privado.
-3. Extraia o ZIP em uma pasta nova no computador.
-4. No GitHub Desktop: **File → Add local repository** e selecione a pasta extraída. Se a opção aparecer, escolha **create a repository** para inicializar Git nessa pasta.
-5. Confira os arquivos: não devem aparecer `node_modules`, `.next`, `.env` ou chaves privadas.
-6. Faça o commit inicial e clique em **Publish repository**. Selecione o repositório/conta corretos e mantenha privado se necessário.
-7. Importe o repositório na Vercel **depois que todos os arquivos estiverem no GitHub**.
-
-O Git/GitHub Desktop envia o commit completo; não é necessário dividir o código em vários envios de 100 arquivos.
-
-### Alternativa: terminal Git
-
-Crie um repositório vazio no GitHub. Abra o terminal **dentro da pasta extraída** e substitua os placeholders na URL abaixo:
-
-```bash
-git init
-git add .
-git status --short
-git commit -m "Publicar painel Cipriano"
-git branch -M main
-git remote add origin https://github.com/SEU-USUARIO/SEU-REPOSITORIO.git
-git push -u origin main
+```text
+├── public/                 # Identidade visual (logo.png, simbolo.png, favicon.ico)
+├── src/
+│   ├── app/                # Rotas Next.js App Router e APIs (/api/*)
+│   ├── components/         # Interface cliente e folha de documento institucional
+│   ├── db/                 # Conexão PostgreSQL (lazy + SSL), schema Drizzle, bootstrap e seed
+│   └── lib/                # Cálculos, integração Gemini com fallback, gerador de PDF
+├── tests/                  # Testes automatizados (node --test)
+├── .env.example            # Modelo de variáveis de ambiente
+├── .gitignore              # Ignora .env local, .next, node_modules e .vercel
+├── drizzle.config.ts       # Configuração do Drizzle Kit (lê DATABASE_URL/POSTGRES_URL)
+├── next.config.ts          # Next.js + empacotamento de assets para funções serverless
+└── vercel.json             # Região gru1 (São Paulo) e headers HTTP na Vercel
 ```
 
-Se a pasta já tiver um remoto, confira `git remote -v`; não adicione um remoto duplicado. Nunca use force push para sobrescrever um repositório existente sem conferir o histórico. Configure nome/e-mail do Git se solicitado. A autenticação é feita pelo GitHub/Gerenciador de Credenciais, não colocando tokens na URL.
+## Executando localmente
 
-### Se já enviou arquivos demais
+1. Copie `.env.example` para `.env` e ajuste `DATABASE_URL`:
+   ```bash
+   cp .env.example .env
+   ```
+2. Instale as dependências:
+   ```bash
+   npm install
+   ```
+3. (Opcional) Sincronize o schema manualmente com o Drizzle Kit — o aplicativo também cria/atualiza tabelas automaticamente na primeira requisição:
+   ```bash
+   npx drizzle-kit push
+   ```
+4. Inicie o servidor de desenvolvimento:
+   ```bash
+   npm run dev
+   ```
+5. Execute os testes:
+   ```bash
+   node --test tests/*.test.mjs
+   ```
 
-- Não envie `node_modules`, `.next`, `.vercel`, caches ou `.env`.
-- Se esses arquivos já foram commitados, remova-os do índice com `git rm -r --cached node_modules .next` (somente as pastas que existirem no índice), confira `.gitignore` e faça um novo commit.
-- Se uma senha chegou a ser commitada, **rotacione a credencial**. Apagar o arquivo no último commit não remove segredos do histórico.
-- O `.gitignore` protege commits Git; ele **não filtra arquivos arrastados pelo navegador**.
+## Deploy na Vercel
 
-## Neon e Vercel
+1. **Nunca faça commit do arquivo `.env` local** (ele já está listado no `.gitignore`).
+2. Na Vercel, importe o repositório GitHub normalmente (framework detectado automaticamente: **Next.js**).
+3. Conecte um banco PostgreSQL gerenciado (**Neon**, **Supabase** ou **Vercel Postgres / Prisma Postgres**) e configure em **Project Settings → Environment Variables**:
+   - `DATABASE_URL` *(ou `POSTGRES_URL` — reconhecida automaticamente)*
+   - `GEMINI_API_KEY` *(opcional: também pode ser configurada em `/configuracoes`)*
+   - `GEMINI_MODEL` *(opcional, padrão `gemini-4-hydrogen`)*
+4. Faça o deploy. Na primeira requisição, o bootstrap automático (`src/db/bootstrap.ts`) cria todas as tabelas e colunas que faltarem (inclusive `cnpj` e `contact_phone`) e valida a conexão.
+5. Verifique o status de produção em `/api/health`.
 
-1. No Neon, abra o SQL Editor no branch/database correto e execute `public/neon-setup.sql`. O script é idempotente e não apaga registros.
-2. Na Vercel, configure `DATABASE_URL` em **Settings → Environment Variables → Production**, usando a conexão pooled do Neon. Não use `NEXT_PUBLIC_DATABASE_URL`.
-3. Opcional: configure `OPENAI_API_KEY` no servidor para recursos generativos.
-4. Use Node.js 22.x, framework Next.js e comando de build `npm run build`.
-5. Faça um novo deployment depois de alterar variáveis.
-6. Valide `/api/health`: o esperado é `ok: true` e `code: "ready"`.
+## Correção de salvamento de chave e identidade visual
 
-O guia completo fica em `/guia-publicacao`; o diagnóstico, em `/diagnostico`.
+- `POST /api/ai/config` **somente salva** a chave e o modelo em uma transação PostgreSQL. Não aguarda o Google. A resposta `saved: true` confirma a persistência.
+- A tela então faz um `PUT /api/ai/config` independente para testar a conexão. Se o Google demorar ou retornar erro, a chave continua salva e a interface distingue as duas etapas.
+- **Testar conexão** usa a chave digitada quando o campo está preenchido. Com o campo vazio, testa a configuração cadastrada. Testar uma chave nova não a salva automaticamente.
+- O modelo que responder com a chave cadastrada é memorizado para as próximas leituras. Regravar a mesma chave não redefine esse modelo. As alternativas dependem da disponibilidade da conta Google.
+- As tentativas possuem prazo individual e prazo **total** (teste: até 22 segundos; leitura/busca: até 40 segundos por chamada, dentro de um prazo compartilhado da rota). A rota de configuração permite 60 segundos, com margem para acesso ao banco e resposta JSON.
+- Respostas textuais/HTML da infraestrutura, inclusive `FUNCTION_INVOCATION_TIMEOUT`, são tratadas sem mostrar `Unexpected token` nem conteúdo bruto ao usuário. Logs de configuração registram apenas código e identificador de diagnóstico; nunca chave, SQL ou parâmetros.
+- A configuração de IA verifica apenas sua tabela de configurações; não aguarda o bootstrap completo dos mapas durante cada operação de credenciais.
+- A logo e o símbolo oficiais estão incorporados em `src/lib/brand-assets.ts`. O componente `BrandLogo`, os PDFs e `/api/brand/logo` / `/api/brand/simbolo` usam esses bytes originais. Assim, continuam disponíveis mesmo se uma exportação omitir arquivos binários de `public/`. Não remova esse módulo ao publicar.
 
-## Desenvolvimento local
+### Testes de regressão
 
-Requer Node.js 22.x e PostgreSQL. Crie `.env.local` a partir de `.env.example` e preencha as variáveis localmente. Não commite credenciais.
+- `node --test tests/*.test.mjs` — testes unitários, respostas não JSON, fallback, prazos totais e integridade da marca.
+- `RUN_DB_TESTS=1 node --test tests/ai-config-regression.test.mjs` — testes com PostgreSQL **de desenvolvimento**. Usam chaves sintéticas e chamadas Google simuladas; restauram os registros de configuração ao terminar. Não execute contra um banco de produção.
+- Com a aplicação já iniciada: `npx playwright install chromium` e `node tests/configuration.browser.mjs` — verifica salvar/testar, resposta de timeout da Vercel, campo preservado após falha e carregamento da logo no desktop/mobile. As chamadas de configuração são simuladas no navegador, sem alterar uma chave real.
 
-```bash
-npm ci
-npx drizzle-kit push
-npm run dev
-```
-
-Validação:
-
-```bash
-npx next typegen
-npm exec tsc -- --noEmit --pretty false
-npm run build
-```
-
-## Segurança e dados
-
-- O ZIP contém apenas código/configuração/assets públicos, não um dump do banco.
-- Dados de clientes, propostas e contratos ficam no PostgreSQL e não são exportados pelo pacote GitHub.
-- `.env.example` contém somente placeholders.
-- Antes de usar com dados reais, proteja o acesso ao painel. O aplicativo não possui autenticação própria integrada.
-- Minutas contratuais exigem revisão humana/jurídica antes da assinatura.
-
-Referência oficial: https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository
+A aprovação dos testes locais não substitui os logs da publicação na Vercel. Publique o código atualizado e use o identificador de referência mostrado pela interface para investigar eventuais falhas específicas do ambiente.

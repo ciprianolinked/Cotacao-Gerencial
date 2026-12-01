@@ -1,104 +1,105 @@
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool, type PoolConfig } from "pg";
 
-export class DatabaseConfigurationError extends Error {
-  readonly code = "DATABASE_NOT_CONFIGURED";
-  constructor() {
-    super("DATABASE_URL não configurada neste ambiente.");
-    this.name = "DatabaseConfigurationError";
+export function getDatabaseUrl(): string | null {
+  const candidates = [
+    process.env.DATABASE_URL,
+    process.env.POSTGRES_URL,
+    process.env.POSTGRES_PRISMA_URL,
+    process.env.POSTGRES_URL_NON_POOLING,
+    process.env.NEON_DATABASE_URL,
+    process.env.SUPABASE_DB_URL,
+  ];
+  for (const val of candidates) {
+    const trimmed = val?.trim();
+    if (trimmed) return trimmed;
   }
+  return null;
 }
 
-type DatabaseCache = {
-  pool?: Pool;
-  db?: NodePgDatabase;
-  fingerprint?: string;
-};
-const globalForDb = globalThis as typeof globalThis & { __ciprianoDatabase?: DatabaseCache };
-const cache = (globalForDb.__ciprianoDatabase ??= {});
+export function isDatabaseConfigured(): boolean {
+  return Boolean(getDatabaseUrl());
+}
 
-/** Validate without ever including credentials in an error message. */
-export function getDatabaseConfigurationStatus(): "ready" | "missing" | "invalid" {
-  const value = process.env.DATABASE_URL?.trim();
-  if (!value) return "missing";
+function buildPoolConfig(rawUrl: string): PoolConfig {
+  let connectionString = rawUrl;
+  let isLocal = false;
+  let explicitDisable = false;
+
   try {
-    const url = new URL(value);
-    return ["postgresql:", "postgres:"].includes(url.protocol) && url.hostname && url.pathname.length > 1
-      ? "ready"
-      : "invalid";
+    const parsed = new URL(rawUrl);
+    const host = parsed.hostname.toLowerCase();
+    isLocal =
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "::1" ||
+      host.endsWith(".local");
+
+    const sslMode = parsed.searchParams.get("sslmode")?.toLowerCase();
+    if (sslMode === "disable") {
+      explicitDisable = true;
+    } else if (
+      !isLocal &&
+      (sslMode === "require" || sslMode === "prefer" || sslMode === "verify-ca")
+    ) {
+      // pg 8.20 overrides explicit `ssl` config when sslmode=require is left in the URL.
+      parsed.searchParams.delete("sslmode");
+      connectionString = parsed.toString();
+    }
   } catch {
-    return "invalid";
-  }
-}
-
-export function isNeonDatabase(): boolean {
-  try {
-    return new URL(process.env.DATABASE_URL ?? "").hostname.endsWith(".neon.tech");
-  } catch {
-    return false;
-  }
-}
-
-function createDatabase(): NodePgDatabase {
-  const raw = process.env.DATABASE_URL?.trim();
-  if (getDatabaseConfigurationStatus() !== "ready" || !raw) throw new DatabaseConfigurationError();
-  const url = new URL(raw);
-  const neon = url.hostname.endsWith(".neon.tech");
-  const explicitSsl = ["require", "verify-ca", "verify-full"].includes(url.searchParams.get("sslmode") ?? "");
-  const secureConnection = neon || explicitSsl || process.env.PGSSLMODE === "require";
-
-  // pg replaces explicit SSL options when these query parameters are present.
-  // Keep the original environment secret untouched; normalize only the driver URL.
-  for (const key of ["sslmode", "sslcert", "sslkey", "sslrootcert", "uselibpqcompat"]) {
-    url.searchParams.delete(key);
+    isLocal = /localhost|127\.0\.0\.1/i.test(rawUrl);
   }
 
-  const fingerprint = `${url.toString()}|${process.env.PGSSLROOTCERT ?? ""}`;
-  if (cache.db && cache.fingerprint === fingerprint) return cache.db;
-
-  const config: PoolConfig = {
-    connectionString: url.toString(),
-    max: 3,
-    connectionTimeoutMillis: 10_000,
+  return {
+    connectionString,
+    ssl: isLocal || explicitDisable ? undefined : { rejectUnauthorized: false },
+    max: 5,
     idleTimeoutMillis: 15_000,
-    allowExitOnIdle: true,
-    application_name: "cipriano-tech-security",
+    connectionTimeoutMillis: 5_000,
+    statement_timeout: 7_000,
+    lock_timeout: 2_000,
+    query_timeout: 8_000,
   };
-  if (secureConnection) {
-    config.ssl = {
-      rejectUnauthorized: true,
-      servername: url.hostname,
-      ...(process.env.PGSSLROOTCERT ? { ca: process.env.PGSSLROOTCERT } : {}),
-    };
-  }
-
-  // Never log connection strings or the underlying driver error (it may contain one).
-  const previous = cache.pool;
-  const pool = new Pool(config);
-  pool.on("error", () => {
-    // The next query reports a safe, actionable error; idle sockets may be recycled by Neon.
-  });
-  cache.pool = pool;
-  cache.db = drizzle(pool);
-  cache.fingerprint = fingerprint;
-  if (previous) void previous.end().catch(() => undefined);
-  return cache.db;
 }
 
-/** Lazy initialization lets the publishing guide load even before DATABASE_URL exists. */
-export const db = new Proxy({} as NodePgDatabase, {
-  get(_target, property) {
-    const database = createDatabase();
-    const value = Reflect.get(database, property, database);
-    return typeof value === "function" ? value.bind(database) : value;
-  },
-});
+const globalForDb = globalThis as typeof globalThis & {
+  __arenaNextJsPostgresqlPool?: Pool;
+  __arenaNextJsPostgresqlUrl?: string;
+  __arenaNextJsPostgresqlDb?: NodePgDatabase;
+};
 
-// Backwards-compatible export. It is initialized on first use, not at module import.
-export const pool = new Proxy({} as Pool, {
-  get(_target, property) {
-    createDatabase();
-    const value = Reflect.get(cache.pool!, property, cache.pool);
-    return typeof value === "function" ? value.bind(cache.pool) : value;
+export function getPool(): Pool {
+  const url = getDatabaseUrl();
+  if (!url) {
+    throw new Error(
+      "Banco de dados não configurado. Defina DATABASE_URL (ou POSTGRES_URL) nas variáveis de ambiente do projeto."
+    );
+  }
+
+  if (
+    !globalForDb.__arenaNextJsPostgresqlPool ||
+    globalForDb.__arenaNextJsPostgresqlUrl !== url
+  ) {
+    globalForDb.__arenaNextJsPostgresqlPool = new Pool(buildPoolConfig(url));
+    globalForDb.__arenaNextJsPostgresqlUrl = url;
+    globalForDb.__arenaNextJsPostgresqlDb = undefined;
+  }
+
+  return globalForDb.__arenaNextJsPostgresqlPool;
+}
+
+export function getDb(): NodePgDatabase {
+  const pool = getPool();
+  if (!globalForDb.__arenaNextJsPostgresqlDb) {
+    globalForDb.__arenaNextJsPostgresqlDb = drizzle(pool);
+  }
+  return globalForDb.__arenaNextJsPostgresqlDb;
+}
+
+export const db: NodePgDatabase = new Proxy({} as NodePgDatabase, {
+  get(_target, prop, receiver) {
+    const instance = getDb();
+    const value = Reflect.get(instance, prop, receiver);
+    return typeof value === "function" ? value.bind(instance) : value;
   },
 });

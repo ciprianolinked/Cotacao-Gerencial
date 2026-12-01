@@ -1,57 +1,46 @@
-import { ensureBootstrap, getSettings } from "@/lib/data";
-import { SettingsForm } from "@/components/settings/SettingsForm";
-import { ResetDataButton } from "@/components/settings/ResetDataButton";
-import { loadDatabasePage } from "@/components/system/load-database-page";
+import type { Metadata } from "next";
+import { AiConfigClient } from "@/components/AiConfigClient";
+import { DbErrorBanner } from "@/components/DbErrorBanner";
+import { isDatabaseConfigured } from "@/db";
+import {
+  DEFAULT_GEMINI_MODEL,
+  formatDatabaseError,
+  getAiConfig,
+} from "@/lib/server-data";
 
 export const dynamic = "force-dynamic";
 
-export default async function SettingsPage() {
-  const loaded = await loadDatabasePage(async () => {
-    await ensureBootstrap();
-    return getSettings();
-  });
-  if (!loaded.ok) return loaded.recovery;
-  const settings = loaded.data;
-  return (
-    <div className="mx-auto max-w-[1400px] px-4 py-5 lg:px-7 lg:py-7">
-      <header className="border-b border-line/50 pb-4">
-        <div className="label-mono text-signal">Identidade visual</div>
-        <h1 className="mt-2 font-display text-[clamp(1.5rem,2.6vw,2rem)] font-semibold text-white">
-          Timbrado e padrões comerciais
-        </h1>
-        <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-steel">
-          Os dados abaixo alimentam o cabeçalho e o rodapé de todas as propostas, além das condições comerciais padrão.
-          A paleta e a tipografia seguem o sistema de identidade Cipriano.
-        </p>
-      </header>
-      <div className="mt-4">
-        <SettingsForm
-          initial={{
-            id: settings.id,
-            companyName: settings.companyName,
-            legalName: settings.legalName,
-            tagline: settings.tagline,
-            director: settings.director,
-            role: settings.role,
-            phone: settings.phone,
-            landline: settings.landline,
-            email: settings.email,
-            site: settings.site,
-            address: settings.address,
-            cnpj: settings.cnpj,
-            crea: settings.crea,
-            hours: settings.hours,
-            defaultValidityDays: settings.defaultValidityDays,
-            defaultPaymentTerms: settings.defaultPaymentTerms,
-            defaultDeliveryTime: settings.defaultDeliveryTime,
-            defaultWarranty: settings.defaultWarranty,
-          }}
-        />
+export const metadata: Metadata = {
+  title: "Configurar IA gratuita · Gerencial",
+};
 
-        <div className="mt-4">
-          <ResetDataButton />
-        </div>
-      </div>
-    </div>
+export default async function ConfiguracoesPage() {
+  let dbError: string | null = null;
+  if (!isDatabaseConfigured()) {
+    dbError = formatDatabaseError(null);
+  }
+
+  const cfg = await getAiConfig().catch((err) => {
+    dbError = formatDatabaseError(err);
+    return {
+      configured: false,
+      source: "none" as const,
+      maskedKey: null,
+      model: DEFAULT_GEMINI_MODEL,
+    };
+  });
+
+  return (
+    <>
+      {dbError && <DbErrorBanner message={dbError} />}
+      <AiConfigClient
+        initialStatus={{
+          configured: cfg.configured,
+          source: cfg.source,
+          maskedKey: cfg.maskedKey,
+          model: cfg.model,
+        }}
+      />
+    </>
   );
 }
