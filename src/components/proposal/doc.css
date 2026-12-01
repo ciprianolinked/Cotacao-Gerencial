@@ -1,0 +1,640 @@
+.cip-doc {
+  width: 794px;
+  min-height: 1123px;
+  background: #ffffff;
+  color: #27364e;
+  font-family: "IBM Plex Sans", "Inter", Arial, sans-serif;
+  font-size: 11.8px;
+  line-height: 1.72;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+}
+
+.cip-doc * {
+  box-sizing: border-box;
+}
+
+/* Edição direta no documento: o campo parece texto normal e revela-se ao passar o mouse. */
+.cip-inline {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  line-height: inherit;
+  background: transparent;
+  border: 0;
+  outline: none;
+  width: 100%;
+  padding: 0 2px;
+  margin: 0 -2px;
+  border-radius: 2px;
+  display: block;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cip-inline:hover {
+  box-shadow: inset 0 -1px 0 rgba(0, 168, 189, 0.45);
+}
+
+.cip-inline:focus {
+  background: rgba(0, 229, 255, 0.08);
+  box-shadow: 0 0 0 1px rgba(0, 168, 189, 0.55);
+}
+
+.cip-inline-area {
+  resize: none;
+  overflow: hidden;
+  padding: 2px 4px;
+  margin: 0 -4px;
+  display: block;
+}
+
+.cip-inline-num {
+  width: 3.2em;
+  display: inline-block;
+  text-align: inherit;
+  -moz-appearance: textfield;
+}
+
+.cip-inline-num::-webkit-outer-spin-button,
+.cip-inline-num::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.cip-inline-suffix {
+  font: inherit;
+}
+
+.cip-inline-price {
+  width: 100%;
+  min-width: 5.5em;
+  display: block;
+}
+
+.cip-inline-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-wrap: nowrap;
+  width: 100%;
+  justify-content: inherit;
+}
+
+.cip-inline-row .cip-inline {
+  width: auto;
+  display: inline-block;
+}
+
+.cip-mini > span:last-child .cip-inline-row {
+  justify-content: flex-end;
+}
+
+.cip-sec-head .cip-inline {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: 11.6px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #0a192f;
+  white-space: nowrap;
+}
+
+.cip-pay .cip-group {
+  margin-top: 0;
+}
+
+.cip-term-row-edit {
+  align-items: center;
+}
+
+.cip-term-value {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.cip-term-value .cip-inline {
+  flex: 1;
+}
+
+.cip-mini-remove,
+.cip-add-row {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9px;
+  color: #7d93ad;
+  background: transparent;
+  border: 1px dashed #cfd9e6;
+  border-radius: 3px;
+  padding: 0 5px;
+  cursor: pointer;
+  line-height: 1.5;
+}
+
+.cip-mini-remove:hover,
+.cip-add-row:hover {
+  color: #ff3b5c;
+  border-color: #ff3b5c;
+}
+
+.cip-add-row {
+  margin-top: 6px;
+  padding: 3px 8px;
+}
+
+@media print {
+  .cip-mini-remove,
+  .cip-add-row {
+    display: none;
+  }
+}
+
+@media print {
+  .cip-inline:hover,
+  .cip-inline:focus {
+    box-shadow: none;
+    background: transparent;
+  }
+}
+
+.cip-head {
+  background: #0a192f;
+  padding: 28px 46px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  color: #c6d2e0;
+}
+
+.cip-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cip-brand-name {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  color: #ffffff;
+  line-height: 1;
+}
+
+.cip-brand-sub {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 7.6px;
+  letter-spacing: 0.42em;
+  color: #00e5ff;
+  text-transform: uppercase;
+  margin-top: 7px;
+  padding-left: 6px;
+}
+
+.cip-brand-tag {
+  font-size: 9.8px;
+  color: #8fa6bd;
+  margin-top: 8px;
+  max-width: 250px;
+  line-height: 1.45;
+}
+
+.cip-head-meta {
+  text-align: right;
+  min-width: 190px;
+}
+
+.cip-head-kicker {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8.4px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #00e5ff;
+}
+
+.cip-head-number {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  margin-top: 4px;
+}
+
+.cip-head-meta div.cip-meta-line {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9.2px;
+  letter-spacing: 0.1em;
+  color: #9fb2c7;
+  margin-top: 3px;
+  text-transform: uppercase;
+}
+
+.cip-rule {
+  height: 3px;
+  background: linear-gradient(90deg, #00e5ff 0%, #00e5ff 46%, #2f80ff 100%);
+}
+
+.cip-strip {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1.2fr;
+  gap: 18px;
+  padding: 18px 46px;
+  background: #f4f8fc;
+  border-bottom: 1px solid #dce4ee;
+}
+
+.cip-strip-label {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8.4px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #2e405d;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.cip-strip-value {
+  font-size: 11.4px;
+  color: #0a192f;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.cip-strip-value small {
+  display: block;
+  font-weight: 500;
+  color: #2e4060;
+  font-size: 10.2px;
+  margin-top: 4px;
+}
+
+.cip-body {
+  padding: 30px 46px 28px;
+  flex: 1;
+}
+
+.cip-sec {
+  margin-bottom: 36px;
+  break-inside: avoid;
+}
+
+.cip-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.cip-sec-num {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: #00778c;
+  border: 1px solid #9fd8e2;
+  background: #eafafd;
+  border-radius: 3px;
+  padding: 2px 6px;
+}
+
+.cip-sec-title {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: 13.6px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #050d1a;
+  white-space: nowrap;
+}
+
+.cip-sec-line {
+  flex: 1;
+  height: 1px;
+  background: #dce4ee;
+}
+
+.cip-p {
+  margin: 0 0 10px;
+  color: #1d2c42;
+  text-align: justify;
+  line-height: 1.78;
+  font-size: 12.8px;
+}
+
+.cip-b {
+  display: flex;
+  gap: 9px;
+  margin: 0 0 8px;
+  color: #1d2c42;
+  line-height: 1.72;
+  font-size: 12.6px;
+}
+
+.cip-b-marker {
+  color: #00a8bd;
+  font-weight: 600;
+  flex-shrink: 0;
+  line-height: 1.5;
+}
+
+.cip-space {
+  height: 12px;
+}
+
+.cip-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10.6px;
+}
+
+.cip-table th {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8.8px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #24344e;
+  text-align: left;
+  padding: 9px 11px;
+  background: #eef4fa;
+  border-bottom: 1.5px solid #b9c8da;
+}
+
+.cip-table td {
+  padding: 9px 11px;
+  border-bottom: 1px solid #dfe7f1;
+  vertical-align: top;
+  color: #1d2c42;
+  line-height: 1.6;
+  font-size: 10.8px;
+}
+
+.cip-table td.num,
+.cip-table th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cip-table tr.total td {
+  border-top: 1px solid #0a192f;
+  border-bottom: none;
+  color: #0a192f;
+  font-weight: 600;
+}
+
+.cip-item-title {
+  color: #0a192f;
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.cip-item-spec {
+  color: #3d5170;
+  font-size: 9.4px;
+  line-height: 1.45;
+  margin-top: 3px;
+}
+
+.cip-group {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8.6px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #0a192f;
+  background: #e9f1fa;
+  padding: 7px 9px;
+  border-left: 2px solid #00a8bd;
+  margin: 18px 0 8px;
+}
+
+.cip-totals {
+  background: #0a192f;
+  color: #c6d2e0;
+  padding: 22px 26px;
+  border-radius: 4px;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 18px;
+  align-items: center;
+  margin: 14px 0 10px;
+}
+
+.cip-totals .cip-t-label {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 7.6px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #7d93ad;
+}
+
+.cip-totals .cip-t-value {
+  font-size: 11px;
+  color: #e8eff7;
+}
+
+.cip-totals .cip-t-big {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: #00e5ff;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cip-totals .cip-t-sub {
+  font-size: 10px;
+  color: #c2d0df;
+  line-height: 1.5;
+}
+
+.cip-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 22px;
+  margin-top: 12px;
+}
+
+.cip-mini {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px dotted #d5deea;
+  padding-bottom: 5px;
+  font-size: 10.6px;
+}
+
+.cip-mini span:first-child {
+  color: #2e405d;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8.6px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding-top: 2px;
+}
+
+.cip-mini span:last-child {
+  color: #0a192f;
+  text-align: right;
+  font-weight: 600;
+  font-size: 11.6px;
+}
+
+.cip-terms {
+  border: 1px solid #d5deea;
+  border-left: 3px solid #00a8bd;
+  background: #fafcfe;
+  padding: 13px 18px;
+  margin: 12px 0 14px;
+  border-radius: 2px;
+}
+
+.cip-term-row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 14px;
+  padding: 8px 0;
+  font-size: 11.4px;
+  border-bottom: 1px dotted #d5deea;
+}
+
+.cip-term-row:last-child {
+  border-bottom: none;
+}
+
+.cip-term-row b {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8.6px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #223450;
+  font-weight: 700;
+  padding-top: 3px;
+}
+
+.cip-sign {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 34px;
+  margin-top: 38px;
+}
+
+.cip-sign-line {
+  border-top: 1px solid #0a192f;
+  padding-top: 7px;
+  font-size: 10px;
+  font-weight: 500;
+  color: #233752;
+  font-family: "IBM Plex Mono", monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cip-foot {
+  margin-top: auto;
+  border-top: 2px solid #00e5ff;
+  padding: 10px 44px 16px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  background: #fbfdff;
+}
+
+.cip-foot div {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8.6px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #2e435e;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+
+.cip-foot strong {
+  color: #0a192f;
+  font-weight: 500;
+}
+
+.cip-seal {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cip-seal span {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #0a192f;
+  border: 1px solid #d5deea;
+  border-radius: 2px;
+  padding: 3px 7px;
+}
+
+@media print {
+  html, body {
+    background: #ffffff !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .cip-doc {
+    box-shadow: none;
+    width: 210mm;
+    min-height: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .cip-sec {
+    break-inside: avoid;
+  }
+  .cip-head {
+    padding-top: 22px;
+  }
+}
+
+/* Resumo financeiro: contraste explícito, sem herdar o texto navy das faixas claras. */
+.cip-financial {
+  display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,1.3fr); gap:18px 24px;
+  margin:18px 0; padding:22px 24px 0; border:1px solid #102944; border-radius:6px;
+  background:#0a192f; color:#fff; break-inside:avoid; font-variant-numeric:tabular-nums;
+  print-color-adjust:exact; -webkit-print-color-adjust:exact;
+}
+.cip-financial * { color:inherit; }
+.cip-financial-main { min-width:0; align-self:center; }
+.cip-financial .cip-financial-eyebrow { display:block; width:100%; font:500 9px "IBM Plex Mono",monospace; letter-spacing:.09em; color:#d5e5f5; text-transform:uppercase; }
+.cip-financial .cip-financial-amount { font-family:"Space Grotesk",sans-serif; font-size:29px; font-weight:700; color:#00e5ff; letter-spacing:-.03em; line-height:1.22; margin:7px 0 8px; white-space:nowrap; }
+.cip-financial-amount small { font-size:13px; letter-spacing:0; color:#d5e5f5; }
+.cip-financial .cip-financial-note, .cip-financial .cip-financial-note p { font:400 10.5px/1.6 "IBM Plex Sans",Arial,sans-serif; color:#e0eaf4; margin:0; padding-block:0; white-space:normal; }
+.cip-financial-breakdown { min-width:0; border-left:1px solid #345069; padding-left:20px; }
+.cip-financial-line { display:grid; grid-template-columns:minmax(0,1fr) max-content; gap:12px; align-items:center; padding:9px 0; border-bottom:1px solid #345069; }
+.cip-financial-line > :first-child, .cip-financial-line .cip-inline { color:#e4edf6; font-family:"IBM Plex Sans",Arial,sans-serif; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.015em; line-height:1.5; min-width:0; }
+.cip-financial-line > strong { font-family:"IBM Plex Mono",monospace; font-size:12px; font-weight:500; color:#fff; white-space:nowrap; }
+.cip-financial-discount-label { display:flex; align-items:center; gap:5px; }
+.cip-financial-discount-label .cip-inline { width:78px; }
+.cip-financial-discount-label > span { white-space:nowrap; }
+.cip-financial-line.cip-financial-cash { border:0; margin-top:3px; }
+.cip-financial-cash > :first-child, .cip-financial-cash .cip-inline { font-weight:600; color:#fff; }
+.cip-financial-cash > strong { font-size:13px; font-weight:700; color:#00e5ff; }
+.cip-financial-payment { grid-column:1/-1; display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0 -24px; padding:12px 24px; background:#122c47; border-top:1px solid #345069; border-radius:0 0 5px 5px; }
+.cip-financial-payment-label { font:500 9px "IBM Plex Mono",monospace; color:#d5e5f5; text-transform:uppercase; letter-spacing:.05em; }
+.cip-financial-payment-value { display:flex; align-items:baseline; gap:6px; color:#fff; font-size:12px; }
+.cip-financial-payment-value strong { font:500 12px "IBM Plex Mono",monospace; }
+.cip-financial-payment-value .cip-inline-num { width:2.5em; color:#fff; font-weight:600; }
+.cip-financial-interest { color:#c0d7ed; font-size:10px; }
+.cip-financial input, .cip-financial textarea { -webkit-text-fill-color:currentColor; opacity:1; color-scheme:dark; }
+.cip-financial input:focus, .cip-financial textarea:focus { background:#224766; box-shadow:0 0 0 1px #00cce8; }
+.cip-matrix-actions { width:70px; }
+.cip-matrix-buttons { display:flex; gap:3px; }
+.cip-matrix-buttons button { display:inline-flex; align-items:center; justify-content:center; width:21px; height:23px; padding:0; background:#edf5fa; color:#1f3c57; border:1px solid #9bb2c7; border-radius:4px; cursor:pointer; font-size:13px; }
+.cip-matrix-buttons button:disabled { opacity:.35; cursor:not-allowed; }
+.cip-matrix-buttons .cip-matrix-remove { color:#a01630; border-color:#d19ca6; background:#fff5f6; }
+@media print { .cip-financial input, .cip-financial textarea { box-shadow:none !important; background:transparent !important; } .cip-matrix-actions { display:none !important; } }
